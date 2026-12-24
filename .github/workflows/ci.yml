@@ -17,14 +17,14 @@ jobs:
   ci:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v7
-    - uses: actions/setup-node@v7
-      with:
-        node-version: 26.x
-        cache: npm
-    - run: npm ci
-    - run: npm run build
-    - env:
-        NODE_OPTIONS: --max-old-space-size=2048
-      run: npm run test:coverage
-    - run: npm run test:integration
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26.x
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - env:
+          NODE_OPTIONS: --max-old-space-size=2048
+        run: npm run test:coverage
+      - run: npm run test:integration
