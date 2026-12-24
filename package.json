@@ -1,9 +1,9 @@
 {
-  "name": "js-app-template",
+  "name": "bomber",
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "A template for React + TypeScript web applications with comprehensive testing setup",
+  "description": "Amstrad CPC Bomber with live Locomotive BASIC visual debugger",
   "engines": {
     "node": ">=22.12.0"
   },
@@ -20,8 +20,13 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
+    "@tanstack/react-query": "^5.70.0",
+    "cpclocots": "file:../CpcLocoTs",
+    "lucide-react": "^0.511.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "react-router": "^7.5.0",
+    "strata-react": "^3.5.5"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
