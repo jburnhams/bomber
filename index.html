@@ -2,11 +2,21 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Vite + React + TS</title>
+    <title>Bomber · Amstrad CPC Visual Debugger</title>
+    <script>
+      try {
+        var scheme = localStorage.getItem('strata-color-scheme') || 'system';
+        var dark = scheme === 'dark' || (scheme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) document.documentElement.classList.add('dark');
+        var palette = localStorage.getItem('strata-palette');
+        if (palette && /^[a-z][a-z0-9-]{0,31}$/.test(palette) && palette !== 'petrol') {
+          document.documentElement.setAttribute('data-palette', palette);
+        }
+      } catch (e) {}
+    </script>
   </head>
-  <body>
+  <body class="bg-background text-foreground antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

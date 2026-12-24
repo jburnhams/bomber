@@ -1,0 +1,73 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+    inputs:
+      cpclocots_ref:
+        description: Branch, tag, or commit of jburnhams/CpcLocoTs to build against
+        required: false
+        default: main
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout bomber
+        uses: actions/checkout@v7
+        with:
+          path: bomber
+
+      - name: Checkout CpcLocoTs
+        uses: actions/checkout@v7
+        with:
+          repository: jburnhams/CpcLocoTs
+          ref: ${{ inputs.cpclocots_ref || 'main' }}
+          path: CpcLocoTs
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24.x
+
+      - name: Build CpcLocoTs
+        working-directory: CpcLocoTs
+        run: npm ci && npm run build
+
+      - name: Install bomber dependencies
+        working-directory: bomber
+        run: npm ci
+
+      - name: Type-check, test, and build bomber
+        working-directory: bomber
+        env:
+          VITE_BASE: /bomber/
+          NODE_OPTIONS: --max-old-space-size=2048
+        run: npm run type-check && npm run test:unit && npm run test:integration && npm run build
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: bomber/dist
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
