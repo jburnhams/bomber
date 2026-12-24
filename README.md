@@ -8,7 +8,7 @@ A production-ready template for building React + TypeScript web applications wit
 - **Vite 7** for lightning-fast development and optimized builds
 - **Jest 29** with React Testing Library for unit and integration tests
 - **Coverage reporting** with 80% threshold (lines, statements), 85% (functions), 70% (branches)
-- **GitHub Actions** CI/CD pipeline testing on Node.js 20.x, 22.x, and 24.x
+- **GitHub Actions** CI/CD pipeline testing on Node.js 26
 - **ESM-first** architecture with proper module resolution
 - **Path aliases** (@/*) for cleaner imports
 
@@ -66,7 +66,7 @@ js-app-template/
 │   └── useCounter.test.ts  # Example hook test
 ├── public/              # Static assets
 ├── .github/workflows/   # CI/CD configuration
-│   └── node.js.yml      # GitHub Actions workflow
+│   └── ci.yml      # GitHub Actions workflow
 ├── jest.config.js       # Jest configuration
 ├── tsconfig.json        # TypeScript configuration
 ├── vite.config.ts       # Vite configuration
@@ -158,10 +158,10 @@ Coverage reports are generated in the `coverage/` directory:
 
 ### GitHub Actions
 
-The template includes a GitHub Actions workflow (`.github/workflows/node.js.yml`) that:
+The template includes a GitHub Actions workflow (`.github/workflows/ci.yml`) that:
 
 1. Runs on pushes and pull requests to the `main` branch
-2. Tests on Node.js versions 20.x, 22.x, and 24.x
+2. Runs one job on Node.js 26
 3. Installs dependencies with caching
 4. Runs type checking and builds
 5. Executes tests with coverage
@@ -169,9 +169,9 @@ The template includes a GitHub Actions workflow (`.github/workflows/node.js.yml`
 
 ### Customizing the Workflow
 
-Edit `.github/workflows/node.js.yml` to:
+Edit `.github/workflows/ci.yml` to:
 - Change target branches
-- Add/remove Node.js versions
+- Change the Node.js version
 - Add deployment steps
 - Integrate with external services
 
