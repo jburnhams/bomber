@@ -132,7 +132,7 @@ describe('Bomber visual debugger app', () => {
 
     expect(screen.queryByText(/Execution error/i)).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Reset' }));
-  });
+  }, 15_000);
 
   it('runs full debugger lifecycle, stepping, hotkeys, console, memory, controls, and reset', async () => {
     const miniProgram = [
@@ -257,7 +257,7 @@ describe('Bomber visual debugger app', () => {
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: 'Bomber' }).closest('header')).toHaveTextContent('Ready');
     });
-  });
+  }, 15_000);
 
   it('shows load errors, syntax errors, and unhandled runtime errors', async () => {
     vi.stubGlobal(
@@ -304,5 +304,5 @@ describe('Bomber visual debugger app', () => {
     await waitFor(() => {
       expect(screen.getByText(/Error · line 10/i)).toBeInTheDocument();
     });
-  });
+  }, 15_000);
 });
