@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { ArrowDown, ArrowUp, Bomb, CornerDownLeft, RotateCcw } from 'lucide-react';
-import { Button, Metric, MetricStrip } from 'strata-react';
+import { Button, Metric, MetricStrip, Status } from 'strata-react';
 import type { BomberTelemetry, BomberVariant } from '../programs/bomberVariants';
 
 export interface CpcScreenPanelProps {
@@ -19,6 +20,7 @@ export function CpcScreenPanel({
   telemetry,
   onPressKey,
 }: CpcScreenPanelProps) {
+  const [screenFocused, setScreenFocused] = useState(false);
   const formatNum = (val: number | null) => (val === null ? '—' : String(val));
   const coords = (x: number | null, y: number | null) =>
     x === null || y === null ? '—' : `${x}, ${y}`;
@@ -30,17 +32,24 @@ export function CpcScreenPanel({
         className="overflow-hidden rounded-surface border border-border bg-surface"
       >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2">
-          <h2 className="type-subheading text-foreground">Amstrad CPC 6128</h2>
-          <span className="type-caption text-muted-foreground">
-            Click screen to focus keyboard · {variant.menuInput}
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="type-subheading text-foreground">Amstrad CPC 6128</h2>
+            <Status tone={screenFocused ? 'success' : 'neutral'}>
+              {screenFocused ? 'Keyboard active' : 'Click screen for keys'}
+            </Status>
+          </div>
+          <span className="type-caption text-muted-foreground">{variant.menuInput}</span>
         </div>
 
         <div
           ref={containerRef}
           tabIndex={0}
           onClick={() => containerRef.current?.focus()}
-          className="relative flex aspect-[8/5] w-full items-center justify-center bg-surface-sunken outline-none focus-visible:outline-2 focus-visible:outline-ring"
+          onFocus={() => setScreenFocused(true)}
+          onBlur={() => setScreenFocused(false)}
+          className={`relative flex aspect-[8/5] w-full items-center justify-center bg-surface-sunken outline-none focus-visible:outline-2 focus-visible:outline-ring ${
+            screenFocused ? 'ring-2 ring-inset ring-ring' : ''
+          }`}
         >
           <canvas
             ref={canvasRef}
