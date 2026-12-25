@@ -336,8 +336,8 @@ If the build fails:
 
 ## Requirements
 
-- **Node.js**: >= 20.0.0
-- **npm**: 7.x or higher (comes with Node.js 20+)
+- **Node.js**: >= 26
+- **npm**: 7.x or higher (comes with Node.js 26)
 
 ## License
 

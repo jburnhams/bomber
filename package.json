@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Amstrad CPC Bomber with live Locomotive BASIC visual debugger",
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=26"
   },
   "scripts": {
     "dev": "vite",
@@ -14,7 +14,7 @@
     "test": "vitest",
     "test:unit": "vitest run tests/unit",
     "test:integration": "vitest run tests/integration",
-    "test:coverage": "vitest run --coverage",
+    "test:coverage": "vitest run --coverage --project unit",
     "test:watch": "vitest",
     "type-check": "tsc --noEmit",
     "lint": "tsc --noEmit"

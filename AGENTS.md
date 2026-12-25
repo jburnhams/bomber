@@ -9,4 +9,4 @@
   - `npm run test:unit` (or `npm run test:coverage`) runs only the unit tests.
   - `npm run test:integration` runs only the integration suite.
 - Code coverage must be calculated from the unit suite only.
-- GitHub Actions runs one job (`.github/workflows/ci.yml`) on Node.js 26: `npm run test:coverage`, which runs both the unit and integration projects.
+- GitHub Actions runs one job (`.github/workflows/ci.yml`) on Node.js 26: `npm run test:coverage` (unit suite, with coverage), then `npm run test:integration`.
