@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Amstrad CPC Bomber with live Locomotive BASIC visual debugger",
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=26"
   },
   "scripts": {
     "dev": "vite",
