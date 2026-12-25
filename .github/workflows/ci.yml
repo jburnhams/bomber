@@ -37,16 +37,11 @@ jobs:
       - name: Install bomber dependencies
         working-directory: bomber
         run: npm ci
-      - id: setup
-        name: Type-check and build bomber
+      - name: Type-check and build bomber
         working-directory: bomber
         run: npm run type-check && npm run build
-      - name: Run unit tests with coverage
+      - name: Run unit and integration tests with coverage
         working-directory: bomber
         env:
           NODE_OPTIONS: --max-old-space-size=2048
         run: npm run test:coverage
-      - if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        name: Run integration tests
-        working-directory: bomber
-        run: npm run test:integration
