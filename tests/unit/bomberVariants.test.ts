@@ -46,6 +46,9 @@ describe('bomberVariants', () => {
     expect(formatVarValue('HI\x0a')).toBe('"HI\\x0a"');
     expect(formatVarValue([1, 2, 3])).toBe('[3]');
     expect(formatVarValue(undefined)).toBe('—');
+    expect(formatVarValue(null)).toBe('—');
+    expect(formatVarValue({ k: 1 })).toBe('[object Object]');
+    expect(getVariant('unknown' as never)).toBe(BOMBER_VARIANTS[0]);
 
     const decoded = decodeBasicVariables(
       { scoreR: 100, xR: 5, plane$: 'AB' },
@@ -86,5 +89,12 @@ describe('bomberVariants', () => {
     expect(esTelemetry.skill).toBe(10);
     expect(esTelemetry.rate).toBe(20);
     expect(esTelemetry.bombHit).toBe(1);
+
+    const invalidTelemetry = extractBomberTelemetry(
+      { scoreR: Number.NaN, xR: 'bad' },
+      getVariant('bomber-en'),
+    );
+    expect(invalidTelemetry.score).toBeNull();
+    expect(invalidTelemetry.planeX).toBeNull();
   });
 });

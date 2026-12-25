@@ -22,6 +22,18 @@ import {
 
 export type PaletteMode = 'color' | 'green' | 'grey';
 
+export type SpeedPreset = '0.25x' | '0.5x' | '1x' | '2x' | 'max';
+
+export const DEFAULT_SPEED_PRESET: SpeedPreset = '1x';
+
+export const SPEED_PRESET_MULTIPLIERS: Record<SpeedPreset, number> = {
+  '0.25x': 0.25,
+  '0.5x': 0.5,
+  '1x': 1,
+  '2x': 2,
+  max: 0,
+};
+
 const EMPTY_MEMORY = new Uint8Array(65536);
 
 export interface BasicDebuggerState {
@@ -32,6 +44,7 @@ export interface BasicDebuggerState {
   loading: boolean;
   loadError: string | null;
   syntaxError: string | null;
+  runtimeError: string | null;
   debugState: DebugState;
   currentLine: number | string;
   variables: DecodedVariable[];
@@ -39,7 +52,7 @@ export interface BasicDebuggerState {
   callStack: StackFrame[];
   breakpoints: Breakpoint[];
   lastError: ErrorInfo | null;
-  speed: number;
+  speedPreset: SpeedPreset;
   soundEnabled: boolean;
   palette: PaletteMode;
   breakOnError: boolean;
@@ -64,6 +77,7 @@ export function useBasicDebugger(
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [syntaxError, setSyntaxError] = useState<string | null>(null);
+  const [runtimeError, setRuntimeError] = useState<string | null>(null);
   const [debugState, setDebugState] = useState<DebugState>('idle');
   const [currentLine, setCurrentLine] = useState<number | string>(0);
   const [variables, setVariables] = useState<DecodedVariable[]>([]);
@@ -73,10 +87,10 @@ export function useBasicDebugger(
   const [callStack, setCallStack] = useState<StackFrame[]>([]);
   const [breakpoints, setBreakpoints] = useState<Breakpoint[]>([]);
   const [lastError, setLastError] = useState<ErrorInfo | null>(null);
-  const [speed, setSpeedState] = useState(100);
+  const [speedPreset, setSpeedPresetState] = useState<SpeedPreset>(DEFAULT_SPEED_PRESET);
   const [soundEnabled, setSoundEnabledState] = useState(true);
   const [palette, setPaletteState] = useState<PaletteMode>('color');
-  const [breakOnError, setBreakOnErrorState] = useState(true);
+  const [breakOnError, setBreakOnErrorState] = useState(false);
   const [memoryBytes, setMemoryBytes] = useState<Uint8Array>(EMPTY_MEMORY);
   const [consoleLines, setConsoleLines] = useState<ConsoleLine[]>([
     { id: 0, level: 'info', text: 'Pause execution to evaluate BASIC expressions or run statements.' },
@@ -131,16 +145,18 @@ export function useBasicDebugger(
       soundEnabled: true,
       debugMode: true,
       speed: 100,
+      emulationSpeed: SPEED_PRESET_MULTIPLIERS[DEFAULT_SPEED_PRESET],
       randomMode: 'cpc',
       storagePrefix: 'bomber:',
       onError: (err) => {
+        setRuntimeError(err.message);
         appendConsole(err.message, 'error');
       },
       onStateChange: () => {
         scheduleSync(session);
       },
     });
-    session.debugger.setBreakOnError(true);
+    session.debugger.setBreakOnError(false);
 
     const listener = (event: DebugEvent) => {
       if (
@@ -183,6 +199,7 @@ export function useBasicDebugger(
       setLoading(true);
       setLoadError(null);
       setSyntaxError(null);
+      setRuntimeError(null);
       prevRawVarsRef.current = {};
 
       try {
@@ -247,6 +264,7 @@ export function useBasicDebugger(
     prevRawVarsRef.current = {};
     setLastError(null);
     setSyntaxError(null);
+    setRuntimeError(null);
     const out = session.run();
     if (out.error) {
       setSyntaxError(out.error.message);
@@ -264,6 +282,7 @@ export function useBasicDebugger(
   const resume = useCallback(() => {
     const session = sessionRef.current;
     if (!session) return;
+    setRuntimeError(null);
     session.activateSound();
     session.resume();
     syncFromSession(session, false);
@@ -297,13 +316,14 @@ export function useBasicDebugger(
     session.reset();
     setLastError(null);
     setSyntaxError(null);
+    setRuntimeError(null);
     setMemoryBytes(session.getMemory(0, 65536));
     syncFromSession(session, false);
   }, [syncFromSession]);
 
-  const setSpeed = useCallback((nextSpeed: number) => {
-    setSpeedState(nextSpeed);
-    sessionRef.current?.setSpeed(nextSpeed);
+  const setSpeedPreset = useCallback((preset: SpeedPreset) => {
+    setSpeedPresetState(preset);
+    sessionRef.current?.setEmulationSpeed(SPEED_PRESET_MULTIPLIERS[preset]);
   }, []);
 
   const setSoundEnabled = useCallback((enabled: boolean) => {
@@ -421,6 +441,7 @@ export function useBasicDebugger(
     loading,
     loadError,
     syntaxError,
+    runtimeError,
     debugState,
     currentLine,
     variables,
@@ -428,7 +449,7 @@ export function useBasicDebugger(
     callStack,
     breakpoints,
     lastError,
-    speed,
+    speedPreset,
     soundEnabled,
     palette,
     breakOnError,
@@ -446,7 +467,7 @@ export function useBasicDebugger(
       stepOver,
       stepOut,
       reset,
-      setSpeed,
+      setSpeedPreset,
       setSoundEnabled,
       setPalette,
       setBreakOnError,

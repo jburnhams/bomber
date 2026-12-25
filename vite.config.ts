@@ -33,7 +33,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/**/*.d.ts', '**/node_modules/**'],
+      exclude: ['src/**/*.d.ts', 'src/main.tsx', '**/node_modules/**'],
       reporter: ['text', 'lcov', 'html'],
       thresholds: {
         lines: 80,

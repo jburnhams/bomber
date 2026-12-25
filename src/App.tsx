@@ -11,29 +11,36 @@ import {
   Alert,
   Button,
   ColorSchemeChoice,
-  KeysLegend,
+  CommandLegend,
   NativeSelect,
   PaletteChoice,
-  Slider,
   Status,
   Switch,
   ToggleGroup,
   Toolbar,
   ToolbarSeparator,
-  useHotkeys,
-  type Shortcut,
+  useCommands,
+  type Command,
   type Tone,
 } from 'strata-react';
 import { BasicCodeViewer } from './components/BasicCodeViewer';
 import { CpcScreenPanel } from './components/CpcScreenPanel';
 import { DebuggerSidebar } from './components/DebuggerSidebar';
-import { useBasicDebugger, type PaletteMode } from './hooks/useBasicDebugger';
+import { useBasicDebugger, type PaletteMode, type SpeedPreset } from './hooks/useBasicDebugger';
 import { BOMBER_VARIANTS, type BomberVariantId } from './programs/bomberVariants';
 
 const PALETTE_OPTIONS = [
   { value: 'color', label: 'Color' },
   { value: 'green', label: 'Green' },
   { value: 'grey', label: 'Grey' },
+];
+
+const SPEED_OPTIONS = [
+  { value: '0.25x', label: '0.25×' },
+  { value: '0.5x', label: '0.5×' },
+  { value: '1x', label: '1× CPC' },
+  { value: '2x', label: '2×' },
+  { value: 'max', label: 'Max' },
 ];
 
 export default function App() {
@@ -45,7 +52,7 @@ export default function App() {
 
   const statusInfo = useMemo<{ tone: Tone; label: string }>(() => {
     if (state.loading) return { tone: 'info', label: 'Loading' };
-    if (state.loadError || state.syntaxError || state.lastError) {
+    if (state.loadError || state.syntaxError || state.lastError || state.runtimeError) {
       return { tone: 'danger', label: `Error · line ${state.lastError?.line ?? state.currentLine}` };
     }
     if (state.debugState === 'paused') {
@@ -58,13 +65,22 @@ export default function App() {
       return { tone: 'success', label: `Running · line ${state.currentLine}` };
     }
     return { tone: 'neutral', label: 'Ready' };
-  }, [state.currentLine, state.debugState, state.lastError, state.loadError, state.loading, state.syntaxError]);
+  }, [
+    state.currentLine,
+    state.debugState,
+    state.lastError,
+    state.loadError,
+    state.loading,
+    state.runtimeError,
+    state.syntaxError,
+  ]);
 
-  const shortcuts = useMemo<Shortcut[]>(
+  const commands = useMemo<Command[]>(
     () => [
       {
         id: 'run-resume',
         keys: ['F5'],
+        claim: true,
         label: state.debugState === 'paused' ? 'Continue' : 'Run',
         run: () => {
           if (state.debugState === 'paused' || state.debugState === 'stepping') actions.resume();
@@ -81,6 +97,7 @@ export default function App() {
       {
         id: 'step-into',
         keys: ['F11'],
+        claim: true,
         label: 'Step Into',
         disabled: state.debugState !== 'paused',
         run: actions.stepInto,
@@ -103,12 +120,13 @@ export default function App() {
     [actions, state.debugState],
   );
 
-  useHotkeys(shortcuts);
+  useCommands(commands);
 
   const isRunning = state.debugState === 'running' || state.debugState === 'stepping';
   const isPaused = state.debugState === 'paused';
 
-  const errorMessage = state.loadError || state.syntaxError || state.lastError?.message || null;
+  const errorMessage =
+    state.loadError || state.syntaxError || state.lastError?.message || state.runtimeError || null;
 
   return (
     <div className="min-h-dvh bg-background text-foreground">
@@ -176,18 +194,13 @@ export default function App() {
               Reset
             </Button>
             <ToolbarSeparator />
-            <div className="flex w-44 items-center gap-2 px-1">
-              <span className="type-caption text-muted-foreground">Speed</span>
-              <Slider
-                aria-label="Execution speed"
-                value={state.speed}
-                onChange={actions.setSpeed}
-                min={0}
-                max={100}
-                step={1}
-                unit="%"
-              />
-            </div>
+            <ToggleGroup
+              label="Emulation speed"
+              options={SPEED_OPTIONS}
+              value={state.speedPreset}
+              onChange={(val) => actions.setSpeedPreset(val as SpeedPreset)}
+              size="sm"
+            />
             <ToolbarSeparator />
             <Switch label="Sound" on={state.soundEnabled} onChange={actions.setSoundEnabled} />
             <Switch
@@ -259,7 +272,7 @@ export default function App() {
         </div>
 
         <footer className="border-t border-border pt-3">
-          <KeysLegend shortcuts={shortcuts} />
+          <CommandLegend commands={commands} />
         </footer>
       </main>
     </div>
