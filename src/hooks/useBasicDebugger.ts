@@ -141,6 +141,8 @@ export function useBasicDebugger(
       canvas,
       container: container ?? undefined,
       keyboardTarget: container ?? canvas,
+      shouldIgnoreKey: (event) =>
+        event.key === 'F5' || event.key === 'F10' || event.key === 'F11' || event.key === 'Escape',
       palette: 'color',
       soundEnabled: true,
       debugMode: true,
@@ -270,7 +272,8 @@ export function useBasicDebugger(
       setSyntaxError(out.error.message);
     }
     syncFromSession(session, false);
-  }, [syncFromSession]);
+    containerRef.current?.focus();
+  }, [containerRef, syncFromSession]);
 
   const pause = useCallback(() => {
     const session = sessionRef.current;
@@ -286,7 +289,8 @@ export function useBasicDebugger(
     session.activateSound();
     session.resume();
     syncFromSession(session, false);
-  }, [syncFromSession]);
+    containerRef.current?.focus();
+  }, [containerRef, syncFromSession]);
 
   const stepInto = useCallback(() => {
     const session = sessionRef.current;

@@ -74,10 +74,13 @@ describe('CpcScreenPanel', () => {
     expect(screen.getByText('360')).toBeInTheDocument();
 
     const canvas = screen.getByLabelText('Amstrad CPC emulator canvas');
+    expect(screen.getByText('Click screen for keys')).toBeInTheDocument();
     await user.click(canvas.parentElement!);
     expect(canvas.parentElement).toHaveFocus();
+    expect(screen.getByText('Keyboard active')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Up' }));
+    expect(screen.getByText('Click screen for keys')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Down' }));
     await user.click(screen.getByRole('button', { name: 'Space / Drop' }));
     await user.click(screen.getByRole('button', { name: 'Enter' }));

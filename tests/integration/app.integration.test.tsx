@@ -113,6 +113,7 @@ describe('Bomber visual debugger app', () => {
     expect(screen.getByRole('switch', { name: 'Break on error' })).not.toBeChecked();
 
     await user.click(screen.getByRole('button', { name: 'Run' }));
+    expect(screen.getByText('Keyboard active')).toBeInTheDocument();
 
     await waitFor(
       () => {
@@ -129,6 +130,23 @@ describe('Bomber visual debugger app', () => {
       },
       { timeout: 5000 },
     );
+
+    expect(screen.getByText('Keyboard active')).toBeInTheDocument();
+    await user.keyboard('{Enter}');
+    await waitFor(
+      () => {
+        expect(screen.getByText(/Running · line 170/i)).toBeInTheDocument();
+      },
+      { timeout: 5000 },
+    );
+    await user.keyboard('3{Enter}');
+    await waitFor(
+      () => {
+        expect(screen.getByText(/Running · line (210|220|230|240|250|260|270|280)/i)).toBeInTheDocument();
+      },
+      { timeout: 5000 },
+    );
+    expect(screen.getAllByText('13').length).toBeGreaterThanOrEqual(1);
 
     expect(screen.queryByText(/Execution error/i)).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Reset' }));
@@ -192,6 +210,7 @@ describe('Bomber visual debugger app', () => {
     await waitFor(() => {
       expect(screen.getByText(/Running · line 40/i)).toBeInTheDocument();
     });
+    expect(screen.getByText('Keyboard active')).toBeInTheDocument();
 
     await user.keyboard('{Escape}');
     await waitFor(() => {
